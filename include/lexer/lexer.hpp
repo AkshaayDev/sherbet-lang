@@ -23,7 +23,7 @@ private:
 
 	// Helper functions
 	inline char peek(int offset = 0);
-	inline bool eof(int offset = 0);
+	inline bool eof();
 	inline void addTerminator();
 
 	// Tokenization functions

@@ -21,8 +21,8 @@ char Lexer::peek(int offset) {
 	return '\0';
 }
 
-bool Lexer::eof(int offset) {
-	return pos + offset >= input.size();
+bool Lexer::eof() {
+	return pos >= input.size();
 }
 
 void Lexer::addTerminator() {
@@ -65,7 +65,7 @@ Token Lexer::tokenizeKeywordOrIdentifier() {
 
 Token Lexer::tokenizeString() {
 	int startLine = line, startCol = col;
-	pos++; col++;
+	pos++; col++; // Consume opening quote
 	int startPos = pos;
 	while (!eof() && peek() != '\n' && peek() != '\'') {
 		pos++;
@@ -76,7 +76,7 @@ Token Lexer::tokenizeString() {
 	if (eof() || peek() == '\n') {
 		lexerErrors.emplace_back("Unterminated string literal", startLine, startCol);
 	} else {
-		pos++; col++;
+		pos++; col++; // Consume closing quote
 	}
 	return Token(TokenType::STRING, val, startLine, startCol);
 }
@@ -105,12 +105,10 @@ void Lexer::skipComment() {
 		} else {
 			// Multi-line comment
 			int startLine = line, startCol = col;
-			pos += 2;
-			col += 2;
+			pos += 2; col += 2; // Consume opening hashtags
 			while (!eof()) {
 				if (peek() == '#' && peek(1) == '#') {
-					pos += 2;
-					col += 2;
+					pos += 2; col += 2; // Consume closing hashtags
 					break;
 				}
 				if (peek() == '\n') {
