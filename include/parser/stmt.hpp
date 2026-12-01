@@ -6,6 +6,7 @@
 class EchoStmt : public Stmt {
 public:
 	Expr val;
+	EchoStmt(const Expr& val): val(val) {}
 };
 
 #endif
